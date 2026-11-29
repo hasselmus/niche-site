@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "author": "Henrik Hagnell",
   "orcid": "0000-0002-5324-5779",
   "frameworkDOI": "10.5281/zenodo.24242901",
@@ -48,6 +48,28 @@
       "abstract": "This historical and evolutionary companion asks how resource concentration, defensible bottlenecks, durable storage, externalised records and repeated coordination demands selected for permanent vertical offices. It distinguishes temporary human hierarchies from institutions able to retain claims and operational memory beyond their current occupants. The analysis follows the interaction between vertical coordination, horizontal kin networks, physical maintenance costs and developmental adaptation, supplying the historical boundary conditions for the parent framework's institutional state-space.",
       "relationship": "Pre-framework genesis module; supplies initial historical conditions and interpretive links to Chapters 1–2 and later institutional, demographic and trust mechanisms.",
       "observable": "Persistence of offices across succession, storage and resource chokepoints, exit costs, mobilisation overhead and the balance between central maintenance and local networks."
+    },
+    {
+      "id": "ontogeny",
+      "type": "companion",
+      "title": "Phased Ontogeny, Cultural Tightness, and Transgenerational Schema Transmission",
+      "shortTitle": "Phased Ontogeny",
+      "date": "2026",
+      "version": "2026 · exact version date: see PDF",
+      "page": "companions/ontogeny.html",
+      "pdf": "companions/Companion_Ontogeny.pdf",
+      "keywords": [
+        "developmental niche construction",
+        "ontogeny",
+        "adaptive calibration",
+        "cultural schemas",
+        "cultural tightness",
+        "kin buffering",
+        "intergenerational transmission"
+      ],
+      "abstract": "This companion distinguishes physiological and life-history calibration from the acquisition of cultural schema content during development. It proposes five overlapping developmental windows, from prenatal development to early adulthood, through which environmental predictability, caregiving, peer relations and institutional expectations shape later coordination. It examines how kin buffering, differential susceptibility, cultural tightness and repeated transmission can sustain differentiated schema distributions across generations, while remaining constrained by physical and demographic conditions.",
+      "relationship": "Developmental companion to the DST–NCT framework, particularly its treatment of biological calibration, schema-adjustment inertia and intergenerational coordination.",
+      "observable": "Test whether the timing of environmental disruption and the persistence of caregiving networks predict later stress regulation, behavioural adaptation and schema retention, distinguishing cohort effects from immediate exposure."
     },
     {
       "id": "phase",
@@ -229,26 +251,6 @@
       "abstract": "This standalone research and architecture paper investigates whether longitudinally calibrated consumer wearables can form a distributed macro-social sensor array. It combines wearable photoplethysmography and heart-rate variability, movement, temperature and sleep data with within-person calibration, geospatial aggregation and network-level synchronisation measures. It differentiates heterogeneous reactivity and recovery profiles while examining non-random device dropout, common-cause confounding, mathematical non-invertibility, network dependence and measurement gaming. The proposal is a research architecture and set of testable hypotheses, not a validated population-scale early-warning instrument.",
       "relationship": "Independent paper, not a formal extension of the parent framework; it cites the Social Trust Sensor and Excitable Phase-Synchronisation companions as related mechanisms.",
       "observable": "Within-person autonomic recovery, correlated residuals after movement and illness filtering, geographic phase coherence, slow recovery and representation or attrition bias."
-    },
-    {
-      "id": "overview",
-      "type": "guide",
-      "title": "How the Companions Interlock as a System",
-      "shortTitle": "Companion Overview",
-      "date": "2026-11-22",
-      "version": "22 November 2026",
-      "page": "companions/overview.html",
-      "pdf": "companions/Companion_Overview.pdf",
-      "collectionDOI": "10.5281/zenodo.24248701",
-      "keywords": [
-        "reading guide",
-        "companion architecture",
-        "cross-references",
-        "DST–NCT"
-      ],
-      "abstract": "A structural reading guide that locates the eight companion manuscripts around the parent framework. It groups them into historical genesis, nonlinear phase and somatic sensing, sub-floor cooperative boundaries, cultural and epistemic mapping, and antagonistic perturbation, with cross-module links and a recommended reading order.",
-      "relationship": "Reference map rather than an independent research paper; identifies where each of the eight companions attaches to the parent framework.",
-      "observable": "Not an empirical hypothesis; this document maps dependencies and recommended reading order."
     }
   ]
 }
