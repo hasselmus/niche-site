@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sweden NicheLab (2026–2040) — DST–NCT Simulator</title>
+<meta name="description" content="Interactive Swedish DST–NCT scenario simulator exploring institutional, demographic and material trajectories, trust, care and shocks from 2026 to 2040.">
+<link rel="canonical" href="https://niched.hagnell.com/sweden_nichelab_2026_2040.html">
+<style>
+  :root {
+    --bg-deep: #0b111b;
+    --bg-panel: #111927;
+    --bg-card: #162032;
+    --bg-card-hover: #1c2940;
+    --border: #24324a;
+    --border-bright: #364b6e;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --nordic-blue: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --crimson: #f43f5e;
+    --violet: #a78bfa;
+    --cyan: #22d3ee;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-deep);
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER BAR */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: rgba(17, 25, 39, 0.94);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(8px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #0284c7, #0f172a);
+    border: 1px solid var(--nordic-blue);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--amber);
+    font-size: 14px;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+
+  .brand h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #f8fafc;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .regime-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(22, 32, 50, 0.9);
+    border: 1px solid var(--border-bright);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .regime-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .clock-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nordic-blue);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+    min-width: 96px;
+    text-align: center;
+  }
+
+  button {
+    font-family: var(--font-sans);
+    cursor: pointer;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--nordic-blue);
+  }
+
+  button.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--nordic-blue);
+    color: #fff;
+  }
+
+  /* MAIN 3-COLUMN WORKSPACE */
+  .workspace {
+    display: grid;
+    grid-template-columns: 315px minmax(480px, 1fr) 335px;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1840px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  @media (max-width: 1280px) {
+    .workspace {
+      grid-template-columns: 295px 1fr;
+    }
+    .panel-right {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .panel-right {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+  }
+
+  /* PRESETS GRID */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    text-align: left;
+    padding: 7px 8px;
+    font-size: 11px;
+    line-height: 1.25;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+
+  .preset-btn strong {
+    display: block;
+    color: #f1f5f9;
+    font-size: 11.5px;
+    margin-bottom: 2px;
+  }
+
+  .preset-btn span {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .preset-btn.active {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.12);
+  }
+
+  /* SLIDERS */
+  .slider-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+  }
+
+  .slider-label {
+    color: #e2e8f0;
+    font-weight: 500;
+    cursor: help;
+    border-bottom: 1px dotted var(--text-dim);
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--nordic-blue);
+    font-weight: 600;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: #1e293b;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--nordic-blue);
+    border: 2px solid #0b111b;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.5);
+  }
+
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* EXTERNAL INTERFACE SELECTOR */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .mode-btn {
+    text-align: left;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  .mode-btn.active {
+    border-color: var(--violet);
+    background: rgba(167, 139, 250, 0.16);
+  }
+
+  /* SHOCKS & ACTIONS */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .btn-shock {
+    border-color: rgba(244, 63, 94, 0.45);
+    background: rgba(244, 63, 94, 0.08);
+    color: #fda4af;
+    font-size: 11px;
+    padding: 6px 7px;
+    text-align: left;
+  }
+  .btn-shock:hover {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: var(--crimson);
+    color: #fff;
+  }
+
+  .btn-action {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.08);
+    color: #6ee7b7;
+    font-size: 11px;
+    padding: 6px 7px;
+    text-align: left;
+    grid-column: span 2;
+  }
+  .btn-action:hover {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--emerald);
+    color: #fff;
+  }
+
+  .btn-budget {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+    color: #fcd34d;
+  }
+  .btn-budget:hover {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: var(--amber);
+  }
+
+  /* CENTER STAGE */
+  .center-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .xray-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+
+  .xray-toggle {
+    display: flex;
+    background: #0b111b;
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .xray-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    color: var(--text-muted);
+  }
+
+  .xray-btn.active-substrate {
+    background: rgba(244, 63, 94, 0.22);
+    color: #fecdd3;
+    box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.55);
+  }
+
+  .xray-btn.active-spectator {
+    background: rgba(56, 189, 248, 0.22);
+    color: #e0f2fe;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+  }
+
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-muted);
+  }
+
+  .pill.warn { border-color: var(--amber); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+  .pill.danger { border-color: var(--crimson); color: #fda4af; background: rgba(244, 63, 94, 0.14); }
+  .pill.ok { border-color: var(--emerald); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+  .pill.info { border-color: var(--nordic-blue); color: #bae6fd; background: rgba(56, 189, 248, 0.12); }
+
+  /* CANVAS CONTAINER */
+  .canvas-wrap {
+    position: relative;
+    background: #080d16;
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 470px;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  canvas#simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  .canvas-overlay-info {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .zone-tooltip {
+    background: rgba(11, 17, 27, 0.92);
+    border: 1px solid var(--border-bright);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11px;
+    max-width: 420px;
+    color: var(--text-main);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .zone-tooltip.visible { opacity: 1; }
+
+  /* SPARKLINE CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+
+  .chart-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+
+  .chart-title {
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .chart-val {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--nordic-blue);
+  }
+
+  canvas.spark {
+    width: 100%;
+    height: 70px;
+    display: block;
+  }
+
+  /* RIGHT PANEL: GROUP CARDS & TICKER */
+  .firewall-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .firewall-box.strained {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  .firewall-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .group-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .group-card:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-card-hover);
+  }
+
+  .group-card.selected {
+    border-color: var(--nordic-blue);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    background: #1a2942;
+  }
+
+  .group-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .group-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 12px;
+    color: #f8fafc;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .group-state {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--amber);
+    text-align: right;
+  }
+
+  .meters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    margin-bottom: 2px;
+  }
+
+  .bar-bg {
+    height: 4px;
+    background: #0b111b;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.25s ease;
+  }
+
+  /* LIVE TICKER */
+  .ticker-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .ticker-wrap::-webkit-scrollbar { width: 5px; }
+  .ticker-wrap::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+  .log-entry {
+    background: rgba(11, 17, 27, 0.7);
+    border-left: 3px solid var(--nordic-blue);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .log-entry.warn { border-left-color: var(--amber); }
+  .log-entry.danger { border-left-color: var(--crimson); }
+  .log-entry.ok { border-left-color: var(--emerald); }
+  .log-entry.violet { border-left-color: var(--violet); }
+
+  .log-time {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 15, 0.8);
+    display: none;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-backdrop.open { display: grid; }
+
+  .modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--nordic-blue);
+  }
+
+  .modal p, .modal li {
+    font-size: 12.5px;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+
+  .modal ul { padding-left: 18px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav aria-label="Site navigation" style="position:relative;z-index:100;background:#0c111d;border-bottom:1px solid #334155;padding:.55rem 1rem;margin:0 0 12px;font:14px/1.5 system-ui,-apple-system,sans-serif">
+  <div style="max-width:1800px;margin:0 auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:1.3rem">
+    <a href="index.html" style="color:#cbd5e1;text-decoration:underline">Introduction</a>
+    <a href="framework.html" style="color:#cbd5e1;text-decoration:underline">Main Framework</a>
+  <a href="research.html" style="color:#cbd5e1;text-decoration:underline">Research papers</a>
+    <details style="position:relative;color:#cbd5e1">
+      <summary style="cursor:pointer;color:#cbd5e1">Intro docs</summary>
+      <div style="position:absolute;top:calc(100% + .4rem);left:0;z-index:100;min-width:18rem;max-width:90vw;background:#111827;border:1px solid #475569;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.3rem">
+        <a href="intro/framework.html" style="color:#e2e8f0;text-decoration:underline">Framework overview</a>
+        <a href="intro/culture.html" style="color:#e2e8f0;text-decoration:underline">Cultural Rehearsion, Pacification and Coordination</a>
+        <a href="intro/trust.html" style="color:#e2e8f0;text-decoration:underline">Trust Sensors</a>
+        <a href="intro/faith.html" style="color:#e2e8f0;text-decoration:underline">Shared Faiths</a>
+        <a href="intro/narratives.html" style="color:#e2e8f0;text-decoration:underline">Narratives (vs Strategies)</a>
+        <a href="intro/counter-population-coercion.html" style="color:#e2e8f0;text-decoration:underline">Counter-Population Coercion</a>
+      </div>
+    </details>
+    <details style="position:relative;color:#cbd5e1"><summary style="cursor:pointer;color:#cbd5e1">Companions</summary><div style="position:absolute;z-index:100;top:calc(100% + .4rem);left:0;min-width:13rem;max-width:90vw;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:.3rem;background:#111827;border:1px solid #475569;padding:.55rem .8rem">
+        <a href="companions/vertical-evolution.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Vertical Evolution</a>
+        <a href="companions/ontogeny.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Phased Ontogeny</a>
+        <a href="companions/cultural-mapping.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Cultural Mapping</a>
+        <a href="companions/faith-mapping.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Faith Mapping</a>
+        <a href="companions/narrative-mapping.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Narrative Mapping</a>
+        <a href="companions/social-trust-sensor.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Social Trust Sensor</a>
+        <a href="companions/phase-synchronisation.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Phase Synchronisation</a>
+        <a href="companions/sub-floor-firewalls.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Sub-Floor Firewalls</a>
+        <a href="companions/total-war.html" style="color:#e2e8f0;text-decoration:underline;white-space:normal">Total War</a></div></details>
+  <a href="variables.html" style="color:#cbd5e1;text-decoration:underline">Variables</a>
+    <a href="glossary.html" style="color:#cbd5e1;text-decoration:underline">Terms</a>
+    <details style="position:relative;color:#cbd5e1">
+      <summary style="cursor:pointer;color:#cbd5e1">Hypotheses</summary>
+      <div style="position:absolute;top:calc(100% + .4rem);left:0;z-index:100;min-width:9rem;background:#111827;border:1px solid #475569;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.3rem">
+        <a href="hypotheses/audit.html" style="color:#e2e8f0;text-decoration:underline">Audit</a>
+        <a href="hypotheses/trust.html" style="color:#e2e8f0;text-decoration:underline">Trust</a>
+      </div>
+    </details>
+    <details style="position:relative;color:#cbd5e1">
+      <summary style="cursor:pointer;color:#ffffff;font-weight:600">Simulator</summary>
+      <div style="position:absolute;top:calc(100% + .4rem);left:0;z-index:100;min-width:16rem;max-width:90vw;background:#111827;border:1px solid #475569;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.4rem">
+        <a href="dst_nct_coupled_state_space_simulator.html" style="color:#e2e8f0;text-decoration:underline">Framework simulator</a>
+        <a href="phase_sync_simulator.html" style="color:#e2e8f0;text-decoration:underline">Phase simulator</a>
+        <a href="bifurcation_monitor_simulator.html" style="color:#e2e8f0;text-decoration:underline">Bifurcation monitor</a>
+        <a href="sweden_nichelab_2026_2040.html" aria-current="page" style="color:#ffffff;font-weight:600;text-decoration:none">Sweden NicheLab (2026–2040)</a>
+      </div>
+    </details>
+  </div>
+</nav>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">SE</div>
+    <div>
+      <h1>Sweden NicheLab (2026–2040)</h1>
+      <div class="brand-sub">Miniature Swedish Society &amp; DST–NCT Framework Simulator</div>
+    </div>
+  </div>
+
+  <div class="regime-banner" id="regimeBanner">
+    <span class="regime-dot" id="regimeDot"></span>
+    <span id="regimeText">RANK 1: POLITE HOLLOWING (SELECTIVE CHIMERIC STABILISATION)</span>
+  </div>
+
+  <div class="header-controls">
+    <div class="clock-badge" id="simClock">NOV 2026</div>
+    <button id="btnPlayPause" class="active">Pause</button>
+    <button id="btnSpeed">1x</button>
+    <button id="btnReset">Reset</button>
+    <button id="btnGuide">Model Guide</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL: CONTROLS, SCENARIOS & SHOCKS -->
+  <section class="panel panel-left">
+    <div class="section-title">
+      <span>1. Scenario Presets</span>
+      <span style="font-family: var(--font-mono); font-size: 10px;">ONE-CLICK</span>
+    </div>
+    <div class="preset-grid" id="presetGrid">
+      <button class="preset-btn active" data-preset="baseline">
+        <strong>Nov 2026 Baseline</strong>
+        <span>Polite Hollowing / Stage 1</span>
+      </button>
+      <button class="preset-btn" data-preset="folkhem">
+        <strong>1968 Folkhem Boom</strong>
+        <span>Expansion &amp; 20%→80%</span>
+      </button>
+      <button class="preset-btn" data-preset="credit">
+        <strong>2026 Credit Pump</strong>
+        <span>Silent R-Tipping &amp; KALP</span>
+      </button>
+      <button class="preset-btn" data-preset="freeze">
+        <strong>Cross-Plane Freeze</strong>
+        <span>Hyper-Compliance Lock</span>
+      </button>
+      <button class="preset-btn" data-preset="corridor">
+        <strong>Corridor Hijack</strong>
+        <span>Nervous Åsiktskorridoren</span>
+      </button>
+      <button class="preset-btn" data-preset="stage2">
+        <strong>2034 Stage 2 Split</strong>
+        <span>Neo-Bruk &amp; Kin Fallbacks</span>
+      </button>
+    </div>
+
+    <div class="section-title">
+      <span>2. Framework Levers</span>
+      <span style="font-family: var(--font-mono); font-size: 10px;">DST–NCT</span>
+    </div>
+    <div class="slider-list">
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="Drives physical buffer replenishment, municipal maintenance, and expansion vs. contraction triage.">Resource &amp; Exergy Trajectory</span>
+          <span class="slider-val" id="valExergy">-18</span>
+        </div>
+        <input type="range" id="slExergy" min="-60" max="60" value="-18">
+        <div class="slider-scale"><span>Deep Contraction</span><span>Balanced</span><span>Folkhem Boom</span></div>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="Controls mortgage leverage/KALP wall, northern megaproject pace, and fast-clock appropriations. High values widen tracking lag silently (R-Tipping).">Fast-Clock Credit &amp; Policy Velocity</span>
+          <span class="slider-val" id="valVelocity">62%</span>
+        </div>
+        <input type="range" id="slVelocity" min="10" max="100" value="62">
+        <div class="slider-scale"><span>Slow Settling</span><span>R-Tipping Ramp</span></div>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="Dual-plane axis: High = smooth peer execution & occasional unbraked sprints; Mid-Low = Orthogonal Inertia; Very Low = Hyper-Compliance Snap.">Horizontal Samverkan Cohesion</span>
+          <span class="slider-val" id="valSamverkan">58%</span>
+        </div>
+        <input type="range" id="slSamverkan" min="5" max="100" value="58">
+        <div class="slider-scale"><span>Rule Freeze</span><span>Orthogonal</span><span>High Consensus</span></div>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="Drives minutstyrning and BEO/compliance load. Above threshold, locks public delivery into Metastable Work Amplification with true hysteresis.">NPM Auditing &amp; Exception Overhead</span>
+          <span class="slider-val" id="valNpm">64%</span>
+        </div>
+        <input type="range" id="slNpm" min="10" max="100" value="64">
+        <div class="slider-scale"><span>Lean Trust</span><span>Minutstyrning Lock</span></div>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="Drives switched-system instability and nervous åsiktskorridoren Global Games consensus snaps, accelerating Group 3 klägget noise.">Dwell-Time Volatility &amp; Capture</span>
+          <span class="slider-val" id="valVolatility">48%</span>
+        </div>
+        <input type="range" id="slVolatility" min="5" max="100" value="48">
+        <div class="slider-scale"><span>Stable Dwell</span><span>Corridor Whiplash</span></div>
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span class="slider-label" title="High = atomised state-individual contract with severe Sandwich Pincer hysteresis when Σ_care contracts. Lowering simulates slow horizontal kin recovery.">Statsindividualism vs. Kin Net</span>
+          <span class="slider-val" id="valStatsind">84%</span>
+        </div>
+        <input type="range" id="slStatsind" min="20" max="95" value="84">
+        <div class="slider-scale"><span>Kin Fallback</span><span>Atomised Hub</span></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>3. External Interface / Friction</span>
+    </div>
+    <div class="mode-grid" id="extModeGrid">
+      <button class="mode-btn active" data-mode="echo">
+        <strong>Anglo-US Echo Mirror</strong><br>
+        <span style="color:var(--text-muted)">Spectator polish + 1a exit</span>
+      </button>
+      <button class="mode-btn" data-mode="continental">
+        <strong>DK/DE Peer Friction</strong><br>
+        <span style="color:var(--text-muted)">Jams verka men inte synas</span>
+      </button>
+      <button class="mode-btn" data-mode="capture">
+        <strong>Adversarial Capture</strong><br>
+        <span style="color:var(--text-muted)">Hijacks åsiktskorridoren</span>
+      </button>
+      <button class="mode-btn" data-mode="retrench">
+        <strong>Allied Retrenchment</strong><br>
+        <span style="color:var(--text-muted)">Forces territorial rebuild</span>
+      </button>
+    </div>
+
+    <div class="section-title">
+      <span>4. Shocks &amp; Policy Actions</span>
+    </div>
+    <div class="action-grid">
+      <button class="btn-shock" id="btnShockA">Shock A: Bostadsrätt &amp; AI Snap</button>
+      <button class="btn-shock" id="btnShockB">Shock B: Baltic Fuel Interdiction</button>
+      <button class="btn-shock" id="btnShockC">Shock C: Trade &amp; Flagship Bust</button>
+      <button class="btn-shock" id="btnShockD">Shock D: Non-Contraction Snap</button>
+      <button class="btn-action btn-budget" id="btnBudget">Action: Inject +42bn SEK Budget (Test Hysteresis)</button>
+      <button class="btn-action" id="btnLoadShed">Action: Execute Explicit Load Shedding (Unlock Σ_care)</button>
+      <button class="btn-action" style="border-color: rgba(167,139,250,0.5); color: #ddd6fe; background: rgba(167,139,250,0.08);" id="btnMeritocracy">Action: Disaster-Driven Temporary Meritocracy</button>
+    </div>
+  </section>
+
+  <!-- CENTER STAGE: LIVING CANVAS + TELEMETRY SPARKLINES -->
+  <section class="center-stage">
+    <div class="xray-bar">
+      <div class="xray-toggle">
+        <button class="xray-btn active-substrate" id="btnXraySubstrate">Substrate Reality (X-Ray)</button>
+        <button class="xray-btn" id="btnXraySpectator">Spectator Plane (Vertical Print)</button>
+      </div>
+      <div class="status-pills">
+        <span class="pill info" id="pillDualPlane">SAMVERKAN: ALIGNED</span>
+        <span class="pill ok" id="pillMetaLock">WORK LOCK: CLEAR</span>
+        <span class="pill ok" id="pillRTip">R-TIP LAG: LOW</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="simCanvas"></canvas>
+      <div class="canvas-overlay-info">
+        <div class="zone-tooltip" id="zoneTooltip"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">TFR &amp; Three-Clock Trust Split</span>
+          <span class="chart-val" id="statChart1">TFR 1.42 | Gap +28%</span>
+        </div>
+        <canvas class="spark" id="chart1"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">Care Boundary Σ_care &amp; Verification Load</span>
+          <span class="chart-val" id="statChart2">Σ_care 54% | Verif 58%</span>
+        </div>
+        <canvas class="spark" id="chart2"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">Municipal/Housing Stress vs. Spectator Print</span>
+          <span class="chart-val" id="statChart3">Stress 52% | Print 84%</span>
+        </div>
+        <canvas class="spark" id="chart3"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">Apex Decoupling (1a) &amp; Klägget Noise (3)</span>
+          <span class="chart-val" id="statChart4">Exit 46% | Noise 44%</span>
+        </div>
+        <canvas class="spark" id="chart4"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL: FIREWALL, 7 COHORT CARDS & LIVE TICKER -->
+  <section class="panel panel-right">
+    <div>
+      <div class="section-title" style="margin-bottom: 8px;">
+        <span>Sub-Floor Separatrix Firewall</span>
+        <span id="firewallBadge" style="font-family:var(--font-mono); color: var(--emerald);">INTACT</span>
+      </div>
+      <div class="firewall-box" id="firewallBox">
+        <div class="firewall-head">
+          <span>5-Domain Horizontal Survival Floor</span>
+          <span id="firewallScore">92%</span>
+        </div>
+        <div id="firewallNote" style="color: var(--text-muted);">
+          Intact at baseline. Monitoring Domain 2 (Developmental Sanctuary) &amp; Domain 3 (Vulnerability &amp; Healing) for exception-audit strain.
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom: 8px;">
+        <span>7 Modelled Swedish Cohorts</span>
+        <span style="font-family:var(--font-mono); font-size: 10px;">CLICK TO INSPECT</span>
+      </div>
+      <div class="group-list" id="groupList"></div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom: 8px;">
+        <span>Live Substrate Ticker</span>
+        <span style="font-family:var(--font-mono); font-size: 10px;">EVENTS</span>
+      </div>
+      <div class="ticker-wrap" id="tickerWrap"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODEL GUIDE MODAL -->
+<div class="modal-backdrop" id="guideModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2>How Sweden NicheLab Works (DST–NCT Mechanics)</h2>
+      <button id="btnCloseGuide">Close</button>
+    </div>
+    <p>This simulator models contemporary Sweden (2026–2040) as a coupled dynamical system: a fast-clock <strong>Corporate Polity</strong> overlaid onto a high-inertia, historically consensus-policed territorial welfare substrate.</p>
+    <ul>
+      <li><strong>Dual-Plane X-Ray Toggle:</strong> Switch between the <em>Spectator Plane (Vertical Print / Sverigebilden)</em>—which masks physical cracks behind nominal regional surpluses and declarative trust—and <em>Substrate Reality</em>, revealing actual municipal decay, Three-Clock trust divergence, and horizontal <em>samverkan</em> links.</li>
+      <li><strong>Metastable Work Amplification (True Hysteresis):</strong> Pushing NPM Auditing &amp; Exception Overhead too high locks the Care &amp; School Floor into self-sustaining verification overload. Once locked, clicking <em>Inject +42bn SEK Budget</em> gets consumed by defensive paperwork rather than restoring beds or classrooms. You must click <em>Execute Explicit Load Shedding</em> to unlock throughput.</li>
+      <li><strong>Rate-Induced Tipping (R-Tipping):</strong> Raising Fast-Clock Credit &amp; Policy Velocity widens tracking lag between mortgage/megaproject ramps and physical municipal/developmental capacity while headline indicators stay calm.</li>
+      <li><strong>Dual-Plane Failure Modes:</strong> Dropping Horizontal <em>Samverkan</em> Cohesion shifts organizations from smooth consensus into <em>Orthogonal Inertia</em> (quietly routing around vertical orders) and then into a <em>Hyper-Compliance Snap</em> (literalist rule freeze).</li>
+      <li><strong>External Interface Modes:</strong> Test how Anglo-US Echo-Validation, Danish/German open bargaining, adversarial <em>åsiktskorridoren</em> channel capture, or Allied Retrenchment reshape domestic regime trajectories.</li>
+    </ul>
+    <p style="color:var(--text-muted); font-size:11.5px;">Click any of the 7 cohort cards on the right to isolate and inspect that group on the canvas. Hover over any spatial zone for live telemetry.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. COHORT & ZONE DEFINITIONS
+  // =========================================================================
+  const GROUPS = [
+    {
+      id: 'apex',
+      name: '1a/1b Dynastic Core & Execs',
+      short: 'Apex (1a/1b)',
+      color: '#f59e0b',
+      shape: 'diamond',
+      zone: 'apex',
+      count: 10,
+      buffer: 92,
+      friction: 18,
+      state: 'Verka men inte synas'
+    },
+    {
+      id: 'policy',
+      name: '2a/2b Golden Cage & 3 Klägget',
+      short: 'Policy & Klägget',
+      color: '#a78bfa',
+      shape: 'hex',
+      zone: 'apex',
+      count: 14,
+      buffer: 76,
+      friction: 42,
+      state: 'Unfocused triage chatter'
+    },
+    {
+      id: 'urban',
+      name: 'Stratum 1a: V-V-V Guardians',
+      short: 'Urban 1a (V-V-V)',
+      color: '#38bdf8',
+      shape: 'circle',
+      zone: 'malardalen',
+      count: 26,
+      buffer: 62,
+      friction: 54,
+      state: 'Chimeric Dual Strategy'
+    },
+    {
+      id: 'frontline',
+      name: 'Stratum 1b: Care & School Floor',
+      short: 'Frontline 1b',
+      color: '#f43f5e',
+      shape: 'square',
+      zone: 'care',
+      count: 20,
+      buffer: 38,
+      friction: 68,
+      state: 'Minutstyrning strain'
+    },
+    {
+      id: 'periphery',
+      name: 'Stratum 1c: Peripheral & Bruk Men',
+      short: 'Periphery 1c',
+      color: '#fb923c',
+      shape: 'triangle',
+      zone: 'periphery',
+      count: 16,
+      buffer: 46,
+      friction: 58,
+      state: 'KALP lockout / Hemvärn'
+    },
+    {
+      id: 'rebound',
+      name: 'Pathway 1d: High-Habitus Rebound',
+      short: 'Rebound 1d',
+      color: '#10b981',
+      shape: 'diamond',
+      zone: 'parallel',
+      count: 10,
+      buffer: 72,
+      friction: 30,
+      state: 'Hard-licensure capture'
+    },
+    {
+      id: 'clan',
+      name: 'Pathway 1e: Horizontal Kin-Clans',
+      short: 'Kin-Clan 1e',
+      color: '#22d3ee',
+      shape: 'circle',
+      zone: 'parallel',
+      count: 14,
+      buffer: 56,
+      friction: 48,
+      state: 'Horizontal kin buffering'
+    }
+  ];
+
+  const ZONES = {
+    apex: {
+      label: 'APEX ENCLOSURE (STOCKHOLM CORE)',
+      desc: 'Groups 1a/1b & 2a/2b/3. Global Capital Tarmac (left) vs. Nervous Åsiktskorridoren Feed (right).',
+      rx: 0.25, ry: 0.04, rw: 0.50, rh: 0.23
+    },
+    malardalen: {
+      label: 'MÄLARDALEN / BOSTADSRÄTT BELT',
+      desc: 'Stratum 1a (V-V-V Core). 7.2M SEK KALP housing gate, friskola sorting tracks, and Three-Clock trust split.',
+      rx: 0.24, ry: 0.31, rw: 0.52, rh: 0.27
+    },
+    care: {
+      label: 'CARE & SCHOOL FLOOR (Σ_CARE)',
+      desc: 'Stratum 1b frontline workers. Absorbs NPM minutstyrning, BEO exception auditing, and Metastable Work Amplification.',
+      rx: 0.28, ry: 0.63, rw: 0.44, rh: 0.32
+    },
+    periphery: {
+      label: 'PERIPHERAL & NORTHERN NEO-BRUK',
+      desc: 'Stratum 1c & shrinking municipalities. Fixed pipes/roads vs. shrinking tax base; Neo-Bruk enclave shields in Stage 2.',
+      rx: 0.02, ry: 0.36, rw: 0.20, rh: 0.59
+    },
+    parallel: {
+      label: 'PARALLEL & REBOUND NICHES',
+      desc: 'Pathway 1d (hard-licensure bridge) & Pathway 1e (high-cohesion horizontal kin-clan links bypassing Statsindividualism).',
+      rx: 0.78, ry: 0.36, rw: 0.20, rh: 0.59
+    }
+  };
+
+  // =========================================================================
+  // 2. SIMULATION STATE
+  // =========================================================================
+  const state = {
+    running: true,
+    speed: 1,
+    xray: 'substrate', // 'substrate' | 'spectator'
+    selectedGroup: null,
+    hoverZone: null,
+    monthIndex: 0, // 0 = Nov 2026
+    tickAcc: 0,
+
+    // Sliders
+    exergy: -18,
+    velocity: 62,
+    samverkan: 58,
+    npm: 64,
+    volatility: 48,
+    statsind: 84,
+    extMode: 'echo', // 'echo' | 'continental' | 'capture' | 'retrench'
+
+    // Dynamic Macro Variables
+    tfr: 1.42,
+    layer3Trust: 74,
+    layer12Trust: 46,
+    sigmaCare: 56,
+    verifLoad: 58,
+    metaLocked: false,
+    rTipLag: 34,
+    muniStress: 50,
+    housingWall: 68,
+    spectatorPrint: 84,
+    apexExit: 44,
+    klaggetNoise: 42,
+    subFloor: 92,
+    meritocracyTimer: 0,
+    shockFlash: 0,
+    corridorPulse: 0,
+    dualPlaneMode: 'ALIGNED', // ALIGNED | SPRINT | ORTHOGONAL | HYPER
+    regime: 'RANK1',
+
+    // History for sparklines (max 80 points)
+    hist: {
+      tfr: [],
+      l3: [],
+      l12: [],
+      sigma: [],
+      verif: [],
+      muni: [],
+      print: [],
+      exit: [],
+      noise: []
+    },
+
+    // Agents & visual FX
+    agents: [],
+    pulses: []
+  };
+
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+  function formatDate(idx) {
+    const totalMonths = 2026 * 12 + 10 + idx; // Nov 2026 = 10
+    const y = Math.floor(totalMonths / 12);
+    const m = totalMonths % 12;
+    return `${MONTHS[m]} ${y}`;
+  }
+
+  // =========================================================================
+  // 3. AGENT INITIALIZATION
+  // =========================================================================
+  function initAgents() {
+    state.agents = [];
+    GROUPS.forEach(g => {
+      const z = ZONES[g.zone];
+      for (let i = 0; i < g.count; i++) {
+        // Position inside zone in normalized [0..1] coords
+        let nx = z.rx + 0.03 + Math.random() * (z.rw - 0.06);
+        let ny = z.ry + 0.06 + Math.random() * (z.rh - 0.10);
+        if (g.id === 'rebound') ny = z.ry + 0.07 + Math.random() * (z.rh * 0.35);
+        if (g.id === 'clan') ny = z.ry + z.rh * 0.52 + Math.random() * (z.rh * 0.40);
+        if (g.id === 'apex') nx = z.rx + 0.05 + Math.random() * (z.rw * 0.40);
+        if (g.id === 'policy') nx = z.rx + z.rw * 0.52 + Math.random() * (z.rw * 0.42);
+
+        state.agents.push({
+          groupId: g.id,
+          color: g.color,
+          shape: g.shape,
+          zone: g.zone,
+          x: nx,
+          y: ny,
+          vx: (Math.random() - 0.5) * 0.0012,
+          vy: (Math.random() - 0.5) * 0.0012,
+          phase: Math.random() * Math.PI * 2,
+          orchid: Math.random() < 0.32
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // 4. LOGGING / LIVE TICKER
+  // =========================================================================
+  const tickerWrap = document.getElementById('tickerWrap');
+  function addLog(text, type = 'info') {
+    const div = document.createElement('div');
+    div.className = `log-entry ${type}`;
+    div.innerHTML = `<div class="log-time">${formatDate(state.monthIndex)}</div><div>${text}</div>`;
+    tickerWrap.prepend(div);
+    while (tickerWrap.children.length > 26) {
+      tickerWrap.removeChild(tickerWrap.lastChild);
+    }
+  }
+
+  // =========================================================================
+  // 5. SIMULATION STEP (1 MONTH PER TICK)
+  // =========================================================================
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function stepSimulation() {
+    state.monthIndex++;
+    if (state.meritocracyTimer > 0) state.meritocracyTimer--;
+
+    const ex = state.exergy; // -60 to +60
+    const vel = state.velocity; // 10 to 100
+    const sam = state.samverkan; // 5 to 100
+    const npm = state.npm; // 10 to 100
+    const vol = state.volatility; // 5 to 100
+    const sind = state.statsind; // 20 to 95
+    const meritBoost = state.meritocracyTimer > 0 ? 14 : 0;
+
+    // External mode modifiers
+    let echoBonus = state.extMode === 'echo' ? 10 : 0;
+    let contFriction = state.extMode === 'continental' ? 12 : 0;
+    let advCapture = state.extMode === 'capture' ? 22 : 0;
+    let retrenchForce = state.extMode === 'retrench' ? 18 : 0;
+
+    // 1. Dual-Plane Samverkan Mode
+    const prevDual = state.dualPlaneMode;
+    if (sam < 25) {
+      state.dualPlaneMode = 'HYPER';
+    } else if (sam < 46) {
+      state.dualPlaneMode = 'ORTHOGONAL';
+    } else if (sam > 82 && vel > 65) {
+      state.dualPlaneMode = 'SPRINT';
+    } else {
+      state.dualPlaneMode = 'ALIGNED';
+    }
+    if (prevDual !== state.dualPlaneMode) {
+      if (state.dualPlaneMode === 'HYPER') {
+        addLog('Dual-Plane Collapse: Horizontal peer map fractured. Frontline snaps into Hyper-Compliance literalism, spiking verification overhead.', 'danger');
+      } else if (state.dualPlaneMode === 'ORTHOGONAL') {
+        addLog('Orthogonal Inertia: Vertical directives lack horizontal förankring; frontline quietly routes around ministerial mandates.', 'warn');
+      } else if (state.dualPlaneMode === 'SPRINT') {
+        addLog('High-Variance Collective Sprint: Silent horizontal consensus locked in ahead of formal oversight.', 'violet');
+      }
+    }
+
+    // 2. Metastable Work Amplification (True Hysteresis!)
+    const hyperBoost = state.dualPlaneMode === 'HYPER' ? 18 : 0;
+    const targetVerif = clamp(npm * 0.85 + hyperBoost + (vol * 0.15) - meritBoost * 0.8, 12, 98);
+    if (!state.metaLocked) {
+      state.verifLoad += (targetVerif - state.verifLoad) * 0.14;
+      if (state.verifLoad > 74) {
+        state.metaLocked = true;
+        addLog('METASTABLE WORK AMPLIFICATION LOCKED: Defensive BEO/minutstyrning paperwork now consumes physical delivery. Fresh money alone will not clear this.', 'danger');
+      }
+    } else {
+      // Hysteresis: stays trapped high unless NPM is slashed drastically (<28) or Load Shedding is triggered
+      const lockedFloor = npm < 28 ? 48 : 76;
+      state.verifLoad += (Math.max(lockedFloor, targetVerif) - state.verifLoad) * 0.12;
+      if (state.verifLoad < 54) {
+        state.metaLocked = false;
+        addLog('Metastable Operational Lock cleared: Frontline verification overhead dropped below self-sustaining threshold.', 'ok');
+      }
+    }
+
+    // 3. R-Tipping Tracking Lag
+    const targetLag = clamp((vel - 35) * 1.15 - (ex > 15 ? ex * 0.35 : 0) + (vol * 0.22) - meritBoost * 0.5, 5, 96);
+    state.rTipLag += (targetLag - state.rTipLag) * 0.12;
+
+    // 4. Care Boundary (Sigma_care)
+    const lockDrag = state.metaLocked ? 22 : 0;
+    const exergyEffect = ex * 0.55;
+    const targetSigma = clamp(66 + exergyEffect - (state.verifLoad * 0.32) - lockDrag - (state.rTipLag * 0.12) + meritBoost, 12, 95);
+    state.sigmaCare += (targetSigma - state.sigmaCare) * 0.10;
+
+    // 5. Municipal & Housing Stress
+    const targetMuni = clamp(42 - ex * 0.72 + state.rTipLag * 0.28 + (retrenchForce * 0.15) - meritBoost * 0.6, 8, 96);
+    state.muniStress += (targetMuni - state.muniStress) * 0.10;
+    state.housingWall = clamp(40 + vel * 0.52 - (ex > 25 ? 14 : 0), 15, 96);
+
+    // 6. Three-Clock Trust Split & TFR
+    const sandwichDrag = ((100 - state.sigmaCare) * (sind / 100)) * 0.45;
+    const targetL12 = clamp(76 - sandwichDrag - (state.housingWall * 0.22) - (state.verifLoad * 0.14) + (ex * 0.25), 14, 92);
+    state.layer12Trust += (targetL12 - state.layer12Trust) * 0.09;
+
+    // Layer 3 declarative trust has high inertia (hysteresis damper), only snaps when gap is huge or corridor hijacked
+    let targetL3 = clamp(78 + (sam * 0.12) + echoBonus * 0.4 - (advCapture * 0.35) - (state.muniStress > 75 ? 18 : 0), 32, 94);
+    if (state.layer3Trust - state.layer12Trust > 42 && Math.random() < 0.12) {
+      targetL3 -= 15;
+      addLog('Chwe Common-Knowledge Wobble: Three-Clock trust divergence reaches the 30–55 V-V-V core.', 'warn');
+    }
+    state.layer3Trust += (targetL3 - state.layer3Trust) * 0.06;
+
+    // TFR responds to housing wall, somatic safety (L12), and Sigma_care
+    const targetTfr = clamp(1.15 + (state.layer12Trust / 100) * 0.65 + (state.sigmaCare / 100) * 0.35 - (state.housingWall / 100) * 0.32, 1.05, 2.15);
+    state.tfr += (targetTfr - state.tfr) * 0.07;
+
+    // 7. Apex Decoupling (1a) & Klägget Noise (3)
+    const targetExit = clamp(32 - ex * 0.45 + (echoBonus * 1.1) + (state.muniStress * 0.28) - (retrenchForce * 0.45), 10, 95);
+    state.apexExit += (targetExit - state.apexExit) * 0.09;
+
+    const targetNoise = clamp(24 + vol * 0.45 + advCapture * 0.85 + contFriction * 0.5 + (100 - sam) * 0.25, 10, 96);
+    state.klaggetNoise += (targetNoise - state.klaggetNoise) * 0.11;
+
+    // 8. Spectator Print (Vertical Illusion)
+    const targetPrint = clamp(68 + echoBonus * 1.2 + (sam * 0.15) - (contFriction * 0.6) - (state.klaggetNoise * 0.18), 35, 96);
+    state.spectatorPrint += (targetPrint - state.spectatorPrint) * 0.08;
+
+    // 9. Sub-Floor Separatrix Firewall
+    const d2Strain = state.verifLoad > 72 ? (state.verifLoad - 72) * 0.35 : 0;
+    const d3Strain = state.sigmaCare < 38 ? (38 - state.sigmaCare) * 0.45 : 0;
+    const targetSub = clamp(96 - d2Strain - d3Strain, 58, 99);
+    state.subFloor += (targetSub - state.subFloor) * 0.08;
+
+    // Nervous Åsiktskorridoren Random Snap under high Volatility / Capture
+    if ((vol + advCapture) > 75 && Math.random() < 0.08) {
+      state.corridorPulse = 1.0;
+      addLog('Nervous Åsiktskorridoren Snap: Unattributed lateral shift in perceived peer climate triggers pre-emptive managerial self-pruning.', 'violet');
+    }
+
+    // 10. Update 7 Group Buffers, Friction & Adaptive States
+    updateGroups(ex, vel, sam, sind, contFriction, advCapture);
+
+    // 11. Classify Trajectory Regime
+    classifyRegime(ex, retrenchForce);
+
+    // 12. Record Sparkline History
+    pushHist('tfr', (state.tfr - 1.0) * 85);
+    pushHist('l3', state.layer3Trust);
+    pushHist('l12', state.layer12Trust);
+    pushHist('sigma', state.sigmaCare);
+    pushHist('verif', state.verifLoad);
+    pushHist('muni', state.muniStress);
+    pushHist('print', state.spectatorPrint);
+    pushHist('exit', state.apexExit);
+    pushHist('noise', state.klaggetNoise);
+
+    updateUI();
+  }
+
+  function pushHist(key, val) {
+    const arr = state.hist[key];
+    arr.push(val);
+    if (arr.length > 72) arr.shift();
+  }
+
+  function updateGroups(ex, vel, sam, sind, contFriction, advCapture) {
+    const gMap = {};
+    GROUPS.forEach(g => gMap[g.id] = g);
+
+    // 1a/1b Apex
+    gMap.apex.buffer = clamp(85 + state.apexExit * 0.14 + (ex > 0 ? 5 : -2), 65, 98);
+    gMap.apex.friction = clamp(15 + contFriction * 1.1 + (state.muniStress > 75 ? 14 : 0), 8, 65);
+    gMap.apex.state = state.apexExit > 65 ? 'Global capex exit' : (contFriction > 5 ? 'Verka protocol jammed' : 'Low-tax home anchor');
+
+    // 2a/2b & 3 Policy / Klägget
+    gMap.policy.buffer = clamp(80 - state.apexExit * 0.25 + (state.klaggetNoise * 0.1), 40, 88);
+    gMap.policy.friction = clamp(25 + state.klaggetNoise * 0.6 + contFriction * 0.8, 12, 92);
+    gMap.policy.state = state.klaggetNoise > 65 ? 'Noisy klägget boom' : (state.apexExit > 55 ? 'Golden-Cage fatalism' : 'Quiet consensus steer');
+
+    // Stratum 1a Urban V-V-V
+    const sandwich = (100 - state.sigmaCare) * (sind / 100) * 0.45;
+    gMap.urban.buffer = clamp(76 - state.housingWall * 0.26 - sandwich * 0.5 + ex * 0.25, 18, 92);
+    gMap.urban.friction = clamp(28 + state.housingWall * 0.35 + (state.layer3Trust - state.layer12Trust) * 0.6, 12, 95);
+    gMap.urban.state = gMap.urban.friction > 70 ? 'Sandwich Pincer / F43' : (state.housingWall > 70 ? '7.2M KALP hoarding' : 'V-V-V equilibrium');
+
+    // Stratum 1b Frontline
+    gMap.frontline.buffer = clamp(state.sigmaCare * 0.85 - (state.metaLocked ? 14 : 0), 10, 90);
+    gMap.frontline.friction = clamp(state.verifLoad * 0.85 + (100 - state.sigmaCare) * 0.25, 15, 98);
+    gMap.frontline.state = state.metaLocked ? 'Metastable Lock!' : (state.sigmaCare < 40 ? 'Somatic exhaustion' : 'Frontline delivery');
+
+    // Stratum 1c Periphery
+    gMap.periphery.buffer = clamp(82 - state.muniStress * 0.72 + (ex > 20 ? 12 : 0), 14, 92);
+    gMap.periphery.friction = clamp(state.muniStress * 0.8 + (state.housingWall * 0.15), 14, 95);
+    gMap.periphery.state = state.muniStress > 68 ? 'Neo-Bruk / Exit' : (state.extMode === 'retrench' ? 'Hemvärn mobilization' : 'Pipe/grid squeeze');
+
+    // Pathway 1d Rebound
+    gMap.rebound.buffer = clamp(68 + (ex < 0 ? 6 : 10) - state.muniStress * 0.15, 45, 92);
+    gMap.rebound.friction = clamp(22 + state.housingWall * 0.22 + (advCapture * 0.25), 14, 68);
+    gMap.rebound.state = 'Hard-licensure capture';
+
+    // Pathway 1e Kin-Clan
+    const kinShield = (100 - sind) * 0.25 + 18;
+    gMap.clan.buffer = clamp(48 + kinShield - (state.muniStress * 0.22), 30, 82);
+    gMap.clan.friction = clamp(36 + (state.klaggetNoise * 0.25) + (state.sigmaCare < 40 ? 14 : 0), 18, 86);
+    gMap.clan.state = state.sigmaCare < 45 ? 'Kin net out-buffers N0' : 'Statsind topology clash';
+  }
+
+  function classifyRegime(ex, retrenchForce) {
+    const prev = state.regime;
+    if (ex > 24 && state.sigmaCare > 68 && !state.metaLocked) {
+      state.regime = 'FOLKHEM';
+    } else if (retrenchForce > 10 && !state.metaLocked && state.verifLoad < 55) {
+      state.regime = 'RANK3B';
+    } else if (state.sigmaCare < 30 || (state.muniStress > 80 && state.rTipLag > 72)) {
+      state.regime = 'RANK3A';
+    } else if (state.muniStress > 64 || state.sigmaCare < 44) {
+      state.regime = 'RANK2';
+    } else {
+      state.regime = 'RANK1';
+    }
+
+    if (prev !== state.regime) {
+      const names = {
+        FOLKHEM: 'Folkhem Expansion Basin: Broad buffers and 20%→80% middle-class accordion active.',
+        RANK1: 'Rank 1 (Polite Hollowing): Selective Chimeric Stabilisation holds via V-V-V inertia.',
+        RANK2: 'Rank 2 (Stage 2 Reconfiguration): Municipal indivisibility cliff triggers Neo-Bruk enclaves & local kin fallbacks.',
+        RANK3A: 'Rank 3A (Emergency Command Triage): Chimeric Handicap exposed; direct physical rationing overrides consensus.',
+        RANK3B: 'Rank 3B (Forced Territorial Reconstruction): Allied retrenchment + load shedding pivot resources to physical domestic redundancy.'
+      };
+      addLog(`REGIME SHIFT → ${names[state.regime]}`, state.regime === 'RANK3A' ? 'danger' : (state.regime === 'FOLKHEM' || state.regime === 'RANK3B' ? 'ok' : 'warn'));
+    }
+  }
+
+  // =========================================================================
+  // 6. CANVAS RENDERING (60 FPS)
+  // =========================================================================
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+  let W = 640, H = 470, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    W = Math.max(320, Math.floor(rect.width));
+    H = Math.max(360, Math.floor(rect.height));
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function updateAgentPhysics(dt) {
+    const agSpeed = state.running ? (0.4 + state.speed * 0.35) : 0.08;
+    const isFrozen = state.dualPlaneMode === 'HYPER';
+
+    state.agents.forEach(a => {
+      const z = ZONES[a.zone];
+      a.phase += dt * 0.003;
+
+      let speedMul = agSpeed;
+      if (a.groupId === 'frontline' && isFrozen) speedMul *= 0.15;
+      if (a.groupId === 'policy' && state.klaggetNoise > 60) speedMul *= 1.8;
+
+      a.x += a.vx * speedMul * (dt / 16);
+      a.y += a.vy * speedMul * (dt / 16);
+
+      // Keep inside sub-bounds
+      let minX = z.rx + 0.02, maxX = z.rx + z.rw - 0.02;
+      let minY = z.ry + 0.055, maxY = z.ry + z.rh - 0.025;
+      if (a.groupId === 'rebound') maxY = z.ry + z.rh * 0.45;
+      if (a.groupId === 'clan') minY = z.ry + z.rh * 0.52;
+      if (a.groupId === 'apex') maxX = z.rx + z.rw * 0.48;
+      if (a.groupId === 'policy') minX = z.rx + z.rw * 0.50;
+
+      if (a.x < minX) { a.x = minX; a.vx = Math.abs(a.vx); }
+      if (a.x > maxX) { a.x = maxX; a.vx = -Math.abs(a.vx); }
+      if (a.y < minY) { a.y = minY; a.vy = Math.abs(a.vy); }
+      if (a.y > maxY) { a.y = maxY; a.vy = -Math.abs(a.vy); }
+    });
+
+    if (state.shockFlash > 0) state.shockFlash = Math.max(0, state.shockFlash - dt * 0.002);
+    if (state.corridorPulse > 0) state.corridorPulse = Math.max(0, state.corridorPulse - dt * 0.0015);
+  }
+
+  function drawShape(x, y, r, shape, color, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (shape === 'circle') {
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    } else if (shape === 'square') {
+      ctx.rect(x - r, y - r, r * 2, r * 2);
+    } else if (shape === 'diamond') {
+      ctx.moveTo(x, y - r * 1.25);
+      ctx.lineTo(x + r * 1.25, y);
+      ctx.lineTo(x, y + r * 1.25);
+      ctx.lineTo(x - r * 1.25, y);
+      ctx.closePath();
+    } else if (shape === 'triangle') {
+      ctx.moveTo(x, y - r * 1.25);
+      ctx.lineTo(x + r * 1.15, y + r);
+      ctx.lineTo(x - r * 1.15, y + r);
+      ctx.closePath();
+    } else if (shape === 'hex') {
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i;
+        const px = x + Math.cos(ang) * r * 1.15;
+        const py = y + Math.sin(ang) * r * 1.15;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderCanvas(now) {
+    ctx.clearRect(0, 0, W, H);
+    const isSpectator = state.xray === 'spectator';
+
+    // Subtle blueprint grid
+    ctx.strokeStyle = isSpectator ? 'rgba(56, 189, 248, 0.07)' : 'rgba(148, 163, 184, 0.05)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // 1. Draw Zones
+    Object.entries(ZONES).forEach(([key, z]) => {
+      const zx = z.rx * W, zy = z.ry * H, zw = z.rw * W, zh = z.rh * H;
+      const isHover = state.hoverZone === key;
+      ctx.save();
+      ctx.fillStyle = isHover ? 'rgba(30, 48, 76, 0.55)' : 'rgba(17, 25, 39, 0.65)';
+      ctx.strokeStyle = isHover ? '#38bdf8' : (isSpectator ? 'rgba(56, 189, 248, 0.35)' : 'rgba(54, 75, 110, 0.7)');
+      ctx.lineWidth = isHover ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.roundRect(zx, zy, zw, zh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Zone Header
+      ctx.fillStyle = isSpectator ? '#bae6fd' : '#94a3b8';
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.fillText(z.label, zx + 8, zy + 14);
+      ctx.restore();
+    });
+
+    // 2. Global Capital Tarmac (Top-Left) -> Outflow from Apex
+    const apexZ = ZONES.apex;
+    const tarmacX = apexZ.rx * W - 12;
+    const tarmacY = (apexZ.ry + 0.11) * H;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+    ctx.lineWidth = 1.5 + (state.apexExit / 40);
+    ctx.setLineDash([5, 4]);
+    ctx.lineDashOffset = -(now * 0.03 * (state.apexExit / 40));
+    ctx.beginPath();
+    ctx.moveTo(tarmacX + 18, tarmacY);
+    ctx.lineTo(14, tarmacY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = '600 9px ui-monospace, monospace';
+    ctx.fillText(`GLOBAL EXIT ${Math.round(state.apexExit)}%`, 12, tarmacY - 8);
+    ctx.restore();
+
+    // 3. Media / Åsiktskorridoren Feed Ring (Top-Right)
+    const feedX = (apexZ.rx + apexZ.rw) * W + (W * 0.11);
+    const feedY = (apexZ.ry + 0.12) * H;
+    const feedR = Math.min(W, H) * 0.065;
+    ctx.save();
+    const pulseR = feedR + Math.sin(now * 0.005) * (state.klaggetNoise / 22) + state.corridorPulse * 14;
+    ctx.strokeStyle = state.corridorPulse > 0.1 ? '#f43f5e' : (state.klaggetNoise > 60 ? '#a78bfa' : '#38bdf8');
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(feedX, feedY, pulseR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 8.5px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ÅSIKTS-', feedX, feedY - 2);
+    ctx.fillText('KORRIDOREN', feedX, feedY + 9);
+    ctx.restore();
+
+    // 4. Mälardalen KALP Housing Wall (Bottom edge of Malardalen)
+    const malZ = ZONES.malardalen;
+    const wallY = (malZ.ry + malZ.rh) * H - 4;
+    ctx.save();
+    ctx.strokeStyle = isSpectator ? 'rgba(56,189,248,0.4)' : `rgba(245, 158, 11, ${0.3 + state.housingWall / 130})`;
+    ctx.lineWidth = isSpectator ? 2 : (2 + state.housingWall / 25);
+    ctx.beginPath();
+    ctx.moveTo(malZ.rx * W + 10, wallY);
+    ctx.lineTo((malZ.rx + malZ.rw) * W - 10, wallY);
+    ctx.stroke();
+    ctx.fillStyle = isSpectator ? '#7dd3fc' : '#fcd34d';
+    ctx.font = '600 8.5px ui-monospace, monospace';
+    ctx.fillText(isSpectator ? 'HOUSING EQUITY WEALTH' : `KALP HOUSING WALL (${Math.round(state.housingWall)}%)`, malZ.rx * W + 10, wallY - 6);
+    ctx.restore();
+
+    // 5. Care Floor Sigma_care Bar & Metastable Paperwork Rings
+    const careZ = ZONES.care;
+    const barX = careZ.rx * W + 10;
+    const barY = (careZ.ry + careZ.rh) * H - 14;
+    const barW = careZ.rw * W - 20;
+    ctx.save();
+    ctx.fillStyle = '#0b111b';
+    ctx.fillRect(barX, barY, barW, 6);
+    const dispSigma = isSpectator ? Math.max(78, state.sigmaCare + 28) : state.sigmaCare;
+    ctx.fillStyle = dispSigma > 60 ? '#10b981' : (dispSigma > 38 ? '#f59e0b' : '#f43f5e');
+    ctx.fillRect(barX, barY, barW * (dispSigma / 100), 6);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 8.5px ui-monospace, monospace';
+    ctx.fillText(isSpectator ? 'NOMINAL REGIONAL SURPLUS (+8bn SEK)' : `Σ_CARE CAPACITY: ${Math.round(state.sigmaCare)}%`, barX, barY - 4);
+
+    // Orbiting red verification knots when Metastable Lock is active (hidden in Spectator mode!)
+    if (!isSpectator && (state.metaLocked || state.verifLoad > 65)) {
+      const cx = (careZ.rx + careZ.rw / 2) * W;
+      const cy = (careZ.ry + careZ.rh / 2) * H;
+      const rings = state.metaLocked ? 3 : 1;
+      for (let i = 0; i < rings; i++) {
+        ctx.strokeStyle = state.metaLocked ? 'rgba(244, 63, 94, 0.7)' : 'rgba(245, 158, 11, 0.4)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = (now * 0.04) * (i % 2 === 0 ? 1 : -1);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 42 + i * 24, 18 + i * 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    // 6. Periphery Municipal Pipes & Neo-Bruk Shield
+    const perZ = ZONES.periphery;
+    ctx.save();
+    const pipeX = (perZ.rx + 0.03) * W;
+    const pipeTop = (perZ.ry + 0.10) * H;
+    const pipeBot = (perZ.ry + perZ.rh - 0.06) * H;
+    ctx.strokeStyle = isSpectator ? '#38bdf8' : (state.muniStress > 62 ? '#f43f5e' : '#64748b');
+    ctx.lineWidth = 2.5;
+    if (!isSpectator && state.muniStress > 55) ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.moveTo(pipeX, pipeTop);
+    ctx.lineTo(pipeX, pipeBot);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Neo-Bruk Enclave Shield in Stage 2
+    if (!isSpectator && (state.regime === 'RANK2' || state.regime === 'RANK3A')) {
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(perZ.rx * W + 14, (perZ.ry + 0.08) * H, perZ.rw * W - 22, 42, 6);
+      ctx.stroke();
+      ctx.fillStyle = '#fdba74';
+      ctx.font = '600 8.5px ui-monospace, monospace';
+      ctx.fillText('NEO-BRUK ENCLAVE', perZ.rx * W + 20, (perZ.ry + 0.08) * H + 15);
+    }
+    ctx.restore();
+
+    // 7. Horizontal Kin-Clan Threads (Pathway 1e)
+    const clanAgents = state.agents.filter(a => a.groupId === 'clan');
+    ctx.save();
+    ctx.strokeStyle = isSpectator ? 'rgba(34, 211, 238, 0.12)' : 'rgba(34, 211, 238, 0.42)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < clanAgents.length; i++) {
+      for (let j = i + 1; j < clanAgents.length; j++) {
+        const dx = (clanAgents[i].x - clanAgents[j].x) * W;
+        const dy = (clanAgents[i].y - clanAgents[j].y) * H;
+        if (dx * dx + dy * dy < 3800) {
+          ctx.beginPath();
+          ctx.moveTo(clanAgents[i].x * W, clanAgents[i].y * H);
+          ctx.lineTo(clanAgents[j].x * W, clanAgents[j].y * H);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+
+    // 8. Draw Agents
+    state.agents.forEach(a => {
+      const px = a.x * W;
+      const py = a.y * H;
+      const isSelected = state.selectedGroup === a.groupId;
+      const dimmed = state.selectedGroup && !isSelected;
+      const alpha = dimmed ? 0.18 : 0.95;
+
+      // Three-Clock Trust Split Halo on Stratum 1a orchids in Substrate mode
+      if (!isSpectator && a.groupId === 'urban' && a.orchid && (state.layer3Trust - state.layer12Trust > 20)) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5 + Math.sin(now * 0.008 + a.phase) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawShape(px, py, isSelected ? 6.2 : 4.5, a.shape, a.color, alpha);
+    });
+
+    // 9. Spectator Plane Overlay Sheen
+    if (isSpectator) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(14, 116, 144, 0.14)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(11, 17, 27, 0.82)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(W - 228, 12, 216, 56, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.fillText('SPECTATOR PLANE (SVERIGEBILDEN)', W - 218, 28);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '500 9.5px ui-monospace, monospace';
+      ctx.fillText(`Declarative Trust: ${Math.round(state.layer3Trust)}%  [HIGH]`, W - 218, 43);
+      ctx.fillText(`Official Print Score: ${Math.round(state.spectatorPrint)}%`, W - 218, 57);
+      ctx.restore();
+    }
+
+    // Shock Flash
+    if (state.shockFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(244, 63, 94, ${state.shockFlash * 0.25})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 7. SPARKLINE CHARTS
+  // =========================================================================
+  function drawSpark(canvasId, seriesList) {
+    const c = document.getElementById(canvasId);
+    const rect = c.getBoundingClientRect();
+    const cw = Math.max(120, Math.floor(rect.width));
+    const ch = 70;
+    if (c.width !== cw * dpr || c.height !== ch * dpr) {
+      c.width = cw * dpr;
+      c.height = ch * dpr;
+    }
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+
+    // Midline
+    g.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, ch / 2);
+    g.lineTo(cw, ch / 2);
+    g.stroke();
+
+    seriesList.forEach(s => {
+      const data = s.data;
+      if (data.length < 2) return;
+      g.strokeStyle = s.color;
+      g.lineWidth = 1.8;
+      g.beginPath();
+      for (let i = 0; i < data.length; i++) {
+        const x = (i / (Math.max(1, data.length - 1))) * cw;
+        const y = ch - (clamp(data[i], 0, 100) / 100) * (ch - 8) - 4;
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    });
+  }
+
+  // =========================================================================
+  // 8. UI RENDERING & BINDINGS
+  // =========================================================================
+  const groupListEl = document.getElementById('groupList');
+  function buildGroupCards() {
+    groupListEl.innerHTML = '';
+    GROUPS.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      card.dataset.group = g.id;
+      card.innerHTML = `
+        <div class="group-top">
+          <div class="group-name">
+            <span class="swatch" style="background:${g.color}"></span>
+            <span>${g.name}</span>
+          </div>
+          <div class="group-state" id="gState-${g.id}">${g.state}</div>
+        </div>
+        <div class="meters">
+          <div>
+            <div class="meter-label"><span>Buffer</span><span id="gBufVal-${g.id}">${Math.round(g.buffer)}%</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="gBufBar-${g.id}" style="width:${g.buffer}%; background:#10b981;"></div></div>
+          </div>
+          <div>
+            <div class="meter-label"><span>Friction</span><span id="gFricVal-${g.id}">${Math.round(g.friction)}%</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="gFricBar-${g.id}" style="width:${g.friction}%; background:#f43f5e;"></div></div>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        state.selectedGroup = state.selectedGroup === g.id ? null : g.id;
+        document.querySelectorAll('.group-card').forEach(el => {
+          el.classList.toggle('selected', el.dataset.group === state.selectedGroup);
+        });
+      });
+      groupListEl.appendChild(card);
+    });
+  }
+
+  function updateUI() {
+    document.getElementById('simClock').textContent = formatDate(state.monthIndex);
+
+    // Regime Banner
+    const rMap = {
+      FOLKHEM: { txt: 'FOLKHEM EXPANSION (20% → 80% ACCORDION)', col: '#10b981' },
+      RANK1: { txt: 'RANK 1: POLITE HOLLOWING (SELECTIVE CHIMERIC STABILISATION)', col: '#f59e0b' },
+      RANK2: { txt: 'RANK 2: STAGE 2 MODULAR NEO-BRUK & KIN FALLBACKS', col: '#fb923c' },
+      RANK3A: { txt: 'RANK 3A: EMERGENCY COMMAND TRIAGE (CHIMERIC HANDICAP)', col: '#f43f5e' },
+      RANK3B: { txt: 'RANK 3B: FORCED TERRITORIAL RECONSTRUCTION', col: '#38bdf8' }
+    };
+    const r = rMap[state.regime];
+    document.getElementById('regimeText').textContent = r.txt;
+    const dot = document.getElementById('regimeDot');
+    dot.style.background = r.col;
+    dot.style.boxShadow = `0 0 8px ${r.col}`;
+
+    // Status Pills
+    const pDual = document.getElementById('pillDualPlane');
+    const dLabels = {
+      ALIGNED: ['SAMVERKAN: ALIGNED', 'info'],
+      SPRINT: ['HIGH-VARIANCE SPRINT', 'warn'],
+      ORTHOGONAL: ['ORTHOGONAL INERTIA', 'warn'],
+      HYPER: ['HYPER-COMPLIANCE SNAP', 'danger']
+    };
+    pDual.textContent = dLabels[state.dualPlaneMode][0];
+    pDual.className = `pill ${dLabels[state.dualPlaneMode][1]}`;
+
+    const pLock = document.getElementById('pillMetaLock');
+    pLock.textContent = state.metaLocked ? 'WORK LOCK: TRAPPED' : 'WORK LOCK: CLEAR';
+    pLock.className = `pill ${state.metaLocked ? 'danger' : 'ok'}`;
+
+    const pLag = document.getElementById('pillRTip');
+    pLag.textContent = `R-TIP LAG: ${state.rTipLag > 65 ? 'DETACHING' : (state.rTipLag > 42 ? 'WIDENING' : 'LOW')}`;
+    pLag.className = `pill ${state.rTipLag > 65 ? 'danger' : (state.rTipLag > 42 ? 'warn' : 'ok')}`;
+
+    // Firewall
+    const fwBox = document.getElementById('firewallBox');
+    const fwBadge = document.getElementById('firewallBadge');
+    const fwScore = document.getElementById('firewallScore');
+    const fwNote = document.getElementById('firewallNote');
+    fwScore.textContent = `${Math.round(state.subFloor)}%`;
+    if (state.subFloor < 82) {
+      fwBox.classList.add('strained');
+      fwBadge.textContent = 'STRAINED';
+      fwBadge.style.color = '#f59e0b';
+      fwNote.textContent = 'Pressure building on Domain 2 (Developmental Sanctuary) & Domain 3 (Vulnerability & Healing) via exception-audit overhead.';
+    } else {
+      fwBox.classList.remove('strained');
+      fwBadge.textContent = 'INTACT';
+      fwBadge.style.color = '#10b981';
+      fwNote.textContent = '5-domain horizontal survival floor intact. Preserves bi-directional orchid re-nucleation if local buffers recover.';
+    }
+
+    // Group cards
+    GROUPS.forEach(g => {
+      document.getElementById(`gState-${g.id}`).textContent = g.state;
+      document.getElementById(`gBufVal-${g.id}`).textContent = `${Math.round(g.buffer)}%`;
+      document.getElementById(`gBufBar-${g.id}`).style.width = `${g.buffer}%`;
+      document.getElementById(`gFricVal-${g.id}`).textContent = `${Math.round(g.friction)}%`;
+      document.getElementById(`gFricBar-${g.id}`).style.width = `${g.friction}%`;
+    });
+
+    // Sparkline Headers & Charts
+    const trustGap = Math.round(state.layer3Trust - state.layer12Trust);
+    document.getElementById('statChart1').textContent = `TFR ${state.tfr.toFixed(2)} | Split ${trustGap >= 0 ? '+' : ''}${trustGap}%`;
+    document.getElementById('statChart2').textContent = `Σ_care ${Math.round(state.sigmaCare)}% | Verif ${Math.round(state.verifLoad)}%`;
+    document.getElementById('statChart3').textContent = `Stress ${Math.round(state.muniStress)}% | Print ${Math.round(state.spectatorPrint)}%`;
+    document.getElementById('statChart4').textContent = `1a Exit ${Math.round(state.apexExit)}% | 3 Noise ${Math.round(state.klaggetNoise)}%`;
+
+    drawSpark('chart1', [
+      { data: state.hist.l3, color: '#38bdf8' },
+      { data: state.hist.l12, color: '#f43f5e' },
+      { data: state.hist.tfr, color: '#10b981' }
+    ]);
+    drawSpark('chart2', [
+      { data: state.hist.sigma, color: '#10b981' },
+      { data: state.hist.verif, color: '#f43f5e' }
+    ]);
+    drawSpark('chart3', [
+      { data: state.hist.muni, color: '#fb923c' },
+      { data: state.hist.print, color: '#38bdf8' }
+    ]);
+    drawSpark('chart4', [
+      { data: state.hist.exit, color: '#f59e0b' },
+      { data: state.hist.noise, color: '#a78bfa' }
+    ]);
+  }
+
+  // =========================================================================
+  // 9. CONTROLS, PRESETS, SHOCKS & ACTIONS
+  // =========================================================================
+  function syncSlidersFromState() {
+    document.getElementById('slExergy').value = state.exergy;
+    document.getElementById('valExergy').textContent = state.exergy > 0 ? `+${state.exergy}` : state.exergy;
+    document.getElementById('slVelocity').value = state.velocity;
+    document.getElementById('valVelocity').textContent = `${state.velocity}%`;
+    document.getElementById('slSamverkan').value = state.samverkan;
+    document.getElementById('valSamverkan').textContent = `${state.samverkan}%`;
+    document.getElementById('slNpm').value = state.npm;
+    document.getElementById('valNpm').textContent = `${state.npm}%`;
+    document.getElementById('slVolatility').value = state.volatility;
+    document.getElementById('valVolatility').textContent = `${state.volatility}%`;
+    document.getElementById('slStatsind').value = state.statsind;
+    document.getElementById('valStatsind').textContent = `${state.statsind}%`;
+    document.querySelectorAll('#extModeGrid .mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === state.extMode);
+    });
+  }
+
+  function bindSliders() {
+    const map = [
+      ['slExergy', 'exergy', 'valExergy', v => v > 0 ? `+${v}` : v],
+      ['slVelocity', 'velocity', 'valVelocity', v => `${v}%`],
+      ['slSamverkan', 'samverkan', 'valSamverkan', v => `${v}%`],
+      ['slNpm', 'npm', 'valNpm', v => `${v}%`],
+      ['slVolatility', 'volatility', 'valVolatility', v => `${v}%`],
+      ['slStatsind', 'statsind', 'valStatsind', v => `${v}%`]
+    ];
+    map.forEach(([id, key, valId, fmt]) => {
+      document.getElementById(id).addEventListener('input', e => {
+        state[key] = Number(e.target.value);
+        document.getElementById(valId).textContent = fmt(state[key]);
+      });
+    });
+  }
+
+  const PRESETS = {
+    baseline: { exergy: -18, velocity: 62, samverkan: 58, npm: 64, volatility: 48, statsind: 84, extMode: 'echo', msg: 'Loaded Nov 2026 Baseline: Polite Hollowing (Stage 1) with tight margins and intact V-V-V inertia.' },
+    folkhem: { exergy: 46, velocity: 32, samverkan: 82, npm: 24, volatility: 18, statsind: 62, extMode: 'echo', msg: 'Loaded 1968 Folkhem Windfall: Strong expansion buffers, low verification overhead, and 20%→80% middle-class accordion.' },
+    credit: { exergy: -10, velocity: 94, samverkan: 64, npm: 58, volatility: 52, statsind: 86, extMode: 'echo', msg: 'Loaded 2026 Credit Pump: Fast-clock mortgage & megaproject ramp widens R-Tipping tracking lag silently.' },
+    freeze: { exergy: -22, velocity: 55, samverkan: 16, npm: 88, volatility: 64, statsind: 85, extMode: 'continental', msg: 'Loaded Cross-Plane Freeze: Horizontal peer map ruptures into Hyper-Compliance Snap and Metastable Work Amplification.' },
+    corridor: { exergy: -16, velocity: 60, samverkan: 44, npm: 62, volatility: 90, statsind: 84, extMode: 'capture', msg: 'Loaded Corridor Hijack: Adversarial channel capture exploits nervous åsiktskorridoren switching.' },
+    stage2: { exergy: -42, velocity: 50, samverkan: 40, npm: 68, volatility: 62, statsind: 58, extMode: 'continental', msg: 'Loaded 2034 Stage 2 Reconfiguration: Shrinking municipalities hit Network Indivisibility; Neo-Bruk enclaves & kin fallbacks emerge.' }
+  };
+
+  document.querySelectorAll('#presetGrid .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      Object.assign(state, {
+        exergy: p.exergy, velocity: p.velocity, samverkan: p.samverkan,
+        npm: p.npm, volatility: p.volatility, statsind: p.statsind, extMode: p.extMode
+      });
+      if (btn.dataset.preset === 'folkhem') { state.metaLocked = false; state.verifLoad = 28; }
+      if (btn.dataset.preset === 'freeze') { state.metaLocked = true; state.verifLoad = 84; }
+      document.querySelectorAll('#presetGrid .preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncSlidersFromState();
+      addLog(p.msg, 'info');
+    });
+  });
+
+  document.querySelectorAll('#extModeGrid .mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.extMode = btn.dataset.mode;
+      syncSlidersFromState();
+      const labels = {
+        echo: 'External Interface → Anglo-US Echo-Validation Mirror: Spectator polish rises while 1a capital exits smoothly.',
+        continental: 'External Interface → DK/DE Peer Friction: Bare-knuckle open bargaining jams verka men inte synas.',
+        capture: 'External Interface → Adversarial Channel Capture: External focal cues hijack nervous åsiktskorridoren.',
+        retrench: 'External Interface → Allied Retrenchment Shock: Outsourced territorial deterrence breaks; domestic rebuild pressure spikes.'
+      };
+      addLog(labels[state.extMode], 'violet');
+    });
+  });
+
+  // Shocks & Policy Actions
+  document.getElementById('btnShockA').addEventListener('click', () => {
+    state.shockFlash = 1;
+    state.housingWall = clamp(state.housingWall + 18, 0, 98);
+    state.layer12Trust = clamp(state.layer12Trust - 14, 10, 95);
+    state.muniStress = clamp(state.muniStress + 14, 0, 98);
+    addLog('SHOCK A (Bostadsrätt & AI Solvency Snap): 10% equity wafer evaporates; Stratum 1a white-collar triage spikes.', 'danger');
+  });
+
+  document.getElementById('btnShockB').addEventListener('click', () => {
+    state.shockFlash = 1;
+    state.muniStress = clamp(state.muniStress + 22, 0, 98);
+    state.sigmaCare = clamp(state.sigmaCare - 16, 10, 95);
+    addLog('SHOCK B (Baltic Fuel Interdiction): Split-Stack Totalförsvar collides with stripped civilian stocks; peripheral rationing triggered.', 'danger');
+  });
+
+  document.getElementById('btnShockC').addEventListener('click', () => {
+    state.shockFlash = 1;
+    state.spectatorPrint = clamp(state.spectatorPrint - 24, 25, 95);
+    state.apexExit = clamp(state.apexExit + 14, 0, 98);
+    state.muniStress = clamp(state.muniStress + 15, 0, 98);
+    addLog('SHOCK C (Trade Fracture & Flagship Bust): Northern megaprojects stranded; Anglo-US Echo-Validation spell breaks.', 'danger');
+  });
+
+  document.getElementById('btnShockD').addEventListener('click', () => {
+    state.shockFlash = 1;
+    state.corridorPulse = 1;
+    state.verifLoad = clamp(state.verifLoad + 22, 0, 98);
+    state.metaLocked = true;
+    state.rTipLag = clamp(state.rTipLag + 20, 0, 98);
+    addLog('SHOCK D (Endogenous Non-Contraction Snap): SE3/SE4 grid spike + corridor hijack + Hyper-Compliance freeze while headline GDP stays flat!', 'danger');
+  });
+
+  document.getElementById('btnBudget').addEventListener('click', () => {
+    if (state.metaLocked) {
+      state.verifLoad = clamp(state.verifLoad + 6, 0, 98);
+      state.sigmaCare = clamp(state.sigmaCare + 1.5, 0, 95);
+      addLog('BUDGET INJECTION (+42bn SEK): Absorbed by Metastable Work Amplification! Verification rework grew while frontline beds barely moved. Execute Load Shedding first.', 'warn');
+    } else {
+      state.sigmaCare = clamp(state.sigmaCare + 12, 0, 95);
+      state.muniStress = clamp(state.muniStress - 8, 5, 95);
+      addLog('BUDGET INJECTION (+42bn SEK): With verification lock clear, funds reach physical care floors and municipal repair.', 'ok');
+    }
+  });
+
+  document.getElementById('btnLoadShed').addEventListener('click', () => {
+    state.metaLocked = false;
+    state.verifLoad = clamp(state.verifLoad - 34, 15, 90);
+    state.npm = clamp(state.npm - 28, 15, 95);
+    state.sigmaCare = clamp(state.sigmaCare + 14, 0, 95);
+    syncSlidersFromState();
+    addLog('EXPLICIT LOAD SHEDDING EXECUTED: Dismantled minutstyrning & BEO exception layers. Metastable Operational Lock broken; frontline throughput rebounding!', 'ok');
+  });
+
+  document.getElementById('btnMeritocracy').addEventListener('click', () => {
+    state.meritocracyTimer = 14;
+    state.sigmaCare = clamp(state.sigmaCare + 8, 0, 95);
+    state.muniStress = clamp(state.muniStress - 10, 5, 95);
+    addLog('DISASTER-DRIVEN TEMPORARY MERITOCRACY: Status-conscious elites step back to bury fingerprints, briefly unleashing competent operational salvage.', 'violet');
+  });
+
+  // X-Ray Toggle
+  const btnSub = document.getElementById('btnXraySubstrate');
+  const btnSpec = document.getElementById('btnXraySpectator');
+  btnSub.addEventListener('click', () => {
+    state.xray = 'substrate';
+    btnSub.className = 'xray-btn active-substrate';
+    btnSpec.className = 'xray-btn';
+  });
+  btnSpec.addEventListener('click', () => {
+    state.xray = 'spectator';
+    btnSpec.className = 'xray-btn active-spectator';
+    btnSub.className = 'xray-btn';
+  });
+
+  // Header Controls
+  const btnPlay = document.getElementById('btnPlayPause');
+  btnPlay.addEventListener('click', () => {
+    state.running = !state.running;
+    btnPlay.textContent = state.running ? 'Pause' : 'Play';
+    btnPlay.classList.toggle('active', state.running);
+  });
+
+  const btnSpeed = document.getElementById('btnSpeed');
+  btnSpeed.addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : (state.speed === 2 ? 4 : 1);
+    btnSpeed.textContent = `${state.speed}x`;
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.monthIndex = 0;
+    state.metaLocked = false;
+    state.tfr = 1.42;
+    state.layer3Trust = 74;
+    state.layer12Trust = 46;
+    state.sigmaCare = 56;
+    state.verifLoad = 58;
+    state.rTipLag = 34;
+    state.muniStress = 50;
+    state.spectatorPrint = 84;
+    state.apexExit = 44;
+    state.klaggetNoise = 42;
+    state.subFloor = 92;
+    Object.keys(state.hist).forEach(k => state.hist[k] = []);
+    document.querySelector('[data-preset="baseline"]').click();
+    tickerWrap.innerHTML = '';
+    addLog('Simulation reset to Nov 2026 Swedish Societal Baseline.', 'info');
+  });
+
+  // Modal
+  const guideModal = document.getElementById('guideModal');
+  document.getElementById('btnGuide').addEventListener('click', () => guideModal.classList.add('open'));
+  document.getElementById('btnCloseGuide').addEventListener('click', () => guideModal.classList.remove('open'));
+  guideModal.addEventListener('click', e => { if (e.target === guideModal) guideModal.classList.remove('open'); });
+
+  // Canvas Zone Hover
+  const zoneTooltip = document.getElementById('zoneTooltip');
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    let found = null;
+    for (const [k, z] of Object.entries(ZONES)) {
+      if (nx >= z.rx && nx <= z.rx + z.rw && ny >= z.ry && ny <= z.ry + z.rh) {
+        found = k;
+        break;
+      }
+    }
+    state.hoverZone = found;
+    if (found) {
+      zoneTooltip.innerHTML = `<strong>${ZONES[found].label}</strong><br><span style="color:#94a3b8">${ZONES[found].desc}</span>`;
+      zoneTooltip.classList.add('visible');
+    } else {
+      zoneTooltip.classList.remove('visible');
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverZone = null;
+    zoneTooltip.classList.remove('visible');
+  });
+
+  // =========================================================================
+  // 10. MAIN ANIMATION LOOP
+  // =========================================================================
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(50, now - lastTime);
+    lastTime = now;
+
+    if (state.running) {
+      state.tickAcc += dt * state.speed;
+      if (state.tickAcc >= 360) {
+        state.tickAcc = 0;
+        stepSimulation();
+      }
+    }
+
+    updateAgentPhysics(dt);
+    renderCanvas(now);
+    requestAnimationFrame(loop);
+  }
+
+  // Boot
+  buildGroupCards();
+  bindSliders();
+  syncSlidersFromState();
+  initAgents();
+  addLog('Sweden NicheLab initialized at Nov 2026 Baseline (Rank 1: Polite Hollowing). Toggle X-Ray mode or trigger shocks to explore regime dynamics.', 'info');
+  stepSimulation();
+  requestAnimationFrame(loop);
+})();
+</script>
+<footer aria-label="Copyright and reuse" style="margin:1.5rem 12px 0;padding:1rem 0;border-top:1px solid #334155;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem 1rem;font:12px/1.5 system-ui,-apple-system,sans-serif;color:#94a3b8">
+  <span>© 2026 Henrik Hagnell. All rights reserved.</span>
+  <a href="copyright.html" style="color:#cbd5e1;text-decoration:underline">Copyright and reuse</a>
+</footer>
+<script data-goatcounter="https://hasselmus.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.v5.js"
+        crossorigin="anonymous"
+        integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+</body>
+</html>
